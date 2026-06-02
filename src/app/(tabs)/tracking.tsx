@@ -1,4 +1,4 @@
-import { Alert, FlatList, Image, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -45,8 +45,6 @@ export default function Tracking() {
 	// Defining images and appearances
 	const ColorScheme = (useColorScheme() === "dark")? DarkMode : LightMode;
 	const ColorPalette = (useColorScheme() === "dark")? DarkModePalette : LightModePalette;
-
-	const TopImage = require("../assets/images/top_light.png");
 
 	// Load data on screen loaded.
 	useFocusEffect(useCallback(() => {
@@ -140,11 +138,8 @@ export default function Tracking() {
 				]}
 				style = {TrackingStyleSheet.container}
 			>
-				<Image 
-					source = {TopImage}
-					style = {TrackingStyleSheet.top_logo}
-				/>
 				<Text style = {[ColorScheme.title, {fontSize : 25, fontWeight : "bold"}]}>Track Board</Text>
+				<ActivityIndicator size = "large" color = {ColorPalette.color1} animating = {loading}/>
 				<FlatList 
 					style = {TrackingStyleSheet.trackboard_view}
 					data = {history}

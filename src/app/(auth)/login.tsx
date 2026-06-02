@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, TextInput, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, useColorScheme, View } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -179,6 +179,7 @@ export default function Login() {
 							}
 						]}>Continue as guest</Text>
 					</Pressable>
+					<ActivityIndicator size = "large" color = {ColorPalette.color1} animating = {loading}/>
 				</View>
 			</LinearGradient>
 		</View>

@@ -1,6 +1,7 @@
-import { Image, ImageBackground, Pressable, StyleSheet, Text, ToastAndroid, useColorScheme, View } from "react-native";
+import { ImageBackground, Pressable, StyleSheet, Text, ToastAndroid, useColorScheme, View } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
+import * as SecureStore from 'expo-secure-store';
 
 import { useState } from "react";
 import { DarkMode, DarkModePalette } from "../stylesheet/dark";
@@ -15,6 +16,7 @@ import {
 import { collection, doc, FieldValue, getFirestore, setDoc } from "@react-native-firebase/firestore";
 
 import { getAuth } from "@react-native-firebase/auth";
+import { useFocusEffect } from "expo-router";
 
 export default function Home() {
 	// Variables
@@ -22,6 +24,7 @@ export default function Home() {
 	const [stepCounter, setStepCounter] = useState(0);
 	const [startTime, setStartTime] = useState(0);
 	const [previousTime, setPreviousTime] = useState(0);
+	const [personalGoal, setPersonalGoal] = useState(0);
 
 	const auth = getAuth();
 	const user = auth.currentUser;
@@ -30,8 +33,16 @@ export default function Home() {
 	const ColorScheme = (useColorScheme() === "dark")? DarkMode : LightMode;
 	const ColorPalette = (useColorScheme() === "dark")? DarkModePalette : LightModePalette;
 
-	const TopImage = require("../assets/images/top_light.png");
 	const DistanceImage = require("../assets/images/distance_light.png");
+
+	// Functionality
+
+	useFocusEffect(() => {
+		const goal = SecureStore.getItem("stepGoal");
+		if (goal) {
+			setPersonalGoal(Number(goal))
+		}
+	});
 
 	const recordButton = async () => {
 		// Step Tracking Logic
@@ -98,7 +109,9 @@ export default function Home() {
 	}
 
 	return (
-		<View style = {ColorScheme.main}>
+		<View
+			style = {ColorScheme.main}
+		>
 			<LinearGradient
 				colors = {[
 					ColorPalette.accent,
@@ -106,10 +119,6 @@ export default function Home() {
 				]}
 				style = {HomeStyleSheet.container}
 			>
-				<Image 
-					source = {TopImage}
-					style = {HomeStyleSheet.top_logo}
-				/>
 				<Text style = {[ColorScheme.title, HomeStyleSheet.title]}>Steps</Text>
 				<ImageBackground
 					source = {DistanceImage}
@@ -117,6 +126,9 @@ export default function Home() {
 					style = {HomeStyleSheet.image}
 				>
 					<Text testID = "step_counter" style = {[ColorScheme.content, HomeStyleSheet.text]}>{stepCounter}</Text>
+					{
+						(personalGoal > 0)? <Text testID = "personal_goal" style = {[ColorScheme.content, HomeStyleSheet.goal_text]}>Goal: {personalGoal}</Text> : <></>
+					}
 				</ImageBackground>
 				<Text style = {[
 					HomeStyleSheet.timer_text,
@@ -141,6 +153,7 @@ export default function Home() {
 				</Pressable>
 			</LinearGradient>
 		</View>
+		
 	);
 }
 
@@ -166,6 +179,10 @@ const HomeStyleSheet = StyleSheet.create({
 	},
 	text : {
 		textAlign : "center",
+	},
+	goal_text : {
+		textAlign : "center",
+		fontSize : 20,
 	},
 	timer_text : {
 		textAlign : "center",

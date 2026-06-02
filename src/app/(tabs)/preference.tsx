@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import { Alert, Appearance, Image, Pressable, ScrollView, StyleSheet, Switch, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Alert, Appearance, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, ToastAndroid, useColorScheme, View } from "react-native";
 
 import { deleteUser, EmailAuthProvider, getAuth, reauthenticateWithCredential, signOut } from '@react-native-firebase/auth';
 import { LinearGradient } from "expo-linear-gradient";
@@ -13,10 +13,21 @@ function setAppearance(appearance : string) {
 	SecureStore.setItem("appearance", appearance);
 }
 
+function setStepGoal(stepGoal : number) {
+	SecureStore.setItem("stepGoal", stepGoal.toString());
+	ToastAndroid.showWithGravity(
+		"Goal set.",
+		ToastAndroid.SHORT,
+		ToastAndroid.CENTER
+	);
+
+}
+
 export default function Preference() {
 	// Variables
 	const [loading, setLoading] = useState(false);
 	const [darkModeToggle, setDarkModeToggle] = useState(Appearance.getColorScheme());
+	const [personalGoal, setPersonalGoal] = useState("");
 
 	const storedColorScheme = useColorScheme();
 	const isDarkMode = storedColorScheme === "dark";
@@ -28,7 +39,6 @@ export default function Preference() {
 	const ColorScheme = (isDarkMode)? DarkMode : LightMode;
 	const ColorPalette = (isDarkMode)? DarkModePalette : LightModePalette;
 
-	const TopImage = require("../assets/images/top_light.png");
 
 	useEffect(() => {
 		Appearance.addChangeListener(({colorScheme}) => setDarkModeToggle(colorScheme));
@@ -42,6 +52,35 @@ export default function Preference() {
 		setAppearance(newColorScheme);
 
 		setDarkModeToggle(newColorScheme);
+	}
+
+	const setGoal = () => {
+		if (personalGoal === "") {
+			ToastAndroid.showWithGravity(
+				"Goal cannot be empty.",
+				ToastAndroid.SHORT,
+				ToastAndroid.CENTER
+			);
+			return;
+		}
+		const StepGoal = Number(personalGoal)
+		if (isNaN(StepGoal)) {
+			ToastAndroid.showWithGravity(
+				"Goal must be a number.",
+				ToastAndroid.SHORT,
+				ToastAndroid.CENTER
+			);
+			return;
+		}
+		if (!Number.isInteger(StepGoal)) {
+			ToastAndroid.showWithGravity(
+				"Goal must be an integer.",
+				ToastAndroid.SHORT,
+				ToastAndroid.CENTER
+			);
+			return;
+		}
+		setStepGoal(StepGoal);
 	}
 
 	// Logging out
@@ -133,10 +172,6 @@ export default function Preference() {
 				]}
 				style = {PreferenceStyleSheet.container}
 			>
-				<Image 
-					source = {TopImage}
-					style = {PreferenceStyleSheet.top_logo}
-				/>
 				<ScrollView style = {PreferenceStyleSheet.setting_view}>
 					{
 						// Each view is a section of the setting.
@@ -157,6 +192,50 @@ export default function Preference() {
 							/>
 						</View>
 					</View>
+
+					<Text style = {[PreferenceStyleSheet.setting_title, {color : ColorPalette.color1}]}>
+						Personal
+					</Text>
+					<View style = {PreferenceStyleSheet.setting_options}>
+						<View style = {PreferenceStyleSheet.setting_box}>
+							<Text style = {[PreferenceStyleSheet.setting_text, {color : ColorPalette.color1}]}>Step Goal</Text>
+							<TextInput 
+								style = {[
+									PreferenceStyleSheet.setting_input_text,
+									{
+										color : ColorPalette.text,
+									}
+								]}
+								keyboardType = "numeric"
+								onChangeText = {setPersonalGoal}
+								value = {personalGoal}
+							/>
+							<Pressable
+								style = {({pressed}) => [
+									{
+										borderColor : ColorPalette.white,
+										borderWidth: 2,
+										backgroundColor : (pressed)? ColorPalette.color1 : ColorPalette.color2
+									},
+									PreferenceStyleSheet.setting_button_box,
+								]}
+								onPress = {setGoal}
+							>
+								<Text
+									style = {[
+										PreferenceStyleSheet.setting_text,
+										{
+											color : ColorPalette.white,
+										}
+									]}
+								>
+									Set
+								</Text>
+
+							</Pressable>
+						</View>
+					</View>
+
 					<Text style = {[PreferenceStyleSheet.setting_title, {color : ColorPalette.color1}]}>
 						Account
 					</Text>
@@ -173,7 +252,7 @@ export default function Preference() {
 									borderWidth: 2,
 									backgroundColor : (pressed)? ColorPalette.color1 : ColorPalette.color2
 								},
-								PreferenceStyleSheet.setting_logout_box,
+								PreferenceStyleSheet.setting_button_box,
 							]}
 							disabled = {loading}
 							testID = "log_out_button"
@@ -209,6 +288,7 @@ export default function Preference() {
 								</Pressable>
 							)
 						}
+						<ActivityIndicator size = "large" color = {ColorPalette.color1} animating = {loading}/>
 					</View>
 				</ScrollView>
 			</LinearGradient>
@@ -247,12 +327,19 @@ const PreferenceStyleSheet = StyleSheet.create({
 	setting_box : {
 		flexDirection : "row",
 		justifyContent : "space-around",
+		alignItems : "center",
 	},
 	setting_text : {
 		fontSize : 20,
 		textAlign : "center",
 	},
-	setting_logout_box : {
+	setting_input_text : {
+		fontSize : 20,
+		textAlign : "left",
+		borderWidth : 1,
+		width : 100
+	},
+	setting_button_box : {
 		paddingVertical : 10,
 		paddingHorizontal : 30,
 		margin : 5,
