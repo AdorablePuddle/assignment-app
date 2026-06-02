@@ -185,6 +185,7 @@ const TrackingStyleSheet = StyleSheet.create({
 	trackboard_view : {
 		flexDirection : "column",
 		padding : 10,
+		paddingBottom : 100,
 		width : "100%",
 	},
 	trackboard_header : {

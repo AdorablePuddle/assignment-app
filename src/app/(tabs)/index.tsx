@@ -34,7 +34,7 @@ export default function Home() {
 	const DistanceImage = require("../assets/images/distance_light.png");
 
 	const recordButton = async () => {
-		// Insert step tracking logic here.
+		// Step Tracking Logic
 		if (!isRecording === true) {
 			const status = await isStepCountingSupported();
 			setStartTime(Date.now());
@@ -63,23 +63,6 @@ export default function Home() {
 		}
 		try {
 			const rid = startTime.toString(); // rid == Run ID
-
-			/* 
-			Old version.
-			await firestore() // Data is saved in /users/{userID}/activities/{dateStr}/
-				.collection("users")
-				.doc(user.uid)
-				.collection("activities")
-				.doc(rid)
-				.set({
-					startTime : startTime,
-					stepsCount : stepCounter,
-					timeTaken : duration,
-
-					// Logged time for Debugging:
-					loggedTime : FieldValue.serverTimestamp()
-				}, {merge : true})
-			*/
 			
 			const database = getFirestore();
 			const docRef = doc(collection(doc(collection(database, "users"), user.uid), "activities"), rid);
