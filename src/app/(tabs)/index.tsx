@@ -1,9 +1,10 @@
 import { ImageBackground, Pressable, StyleSheet, Text, ToastAndroid, useColorScheme, View } from "react-native";
 
 import { LinearGradient } from "expo-linear-gradient";
-import * as SecureStore from 'expo-secure-store';
+import * as Notification from "expo-notifications";
+import * as SecureStore from "expo-secure-store";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DarkMode, DarkModePalette } from "../stylesheet/dark";
 import { LightMode, LightModePalette } from "../stylesheet/light";
 
@@ -18,6 +19,15 @@ import { collection, doc, FieldValue, getFirestore, setDoc } from "@react-native
 import { getAuth } from "@react-native-firebase/auth";
 import { useFocusEffect } from "expo-router";
 
+Notification.setNotificationHandler({
+	handleNotification: async () => ({
+		shouldPlaySound : true,
+		shouldSetBadge : false,
+		shouldShowBanner : true,
+		shouldShowList : true
+	}),
+});
+
 export default function Home() {
 	// Variables
 	const [isRecording, setIsRecording] = useState(false);
@@ -25,6 +35,7 @@ export default function Home() {
 	const [startTime, setStartTime] = useState(0);
 	const [previousTime, setPreviousTime] = useState(0);
 	const [personalGoal, setPersonalGoal] = useState(0);
+	const [notifiedGoal, setNotifiedGoal] = useState(true);
 
 	const auth = getAuth();
 	const user = auth.currentUser;
@@ -37,19 +48,54 @@ export default function Home() {
 
 	// Functionality
 
+	// Push Notification
+
+	// Notification Permission
+	useEffect(() => {
+		const requestPermission = async () => {
+			const { status } = await Notification.getPermissionsAsync();
+
+			if (status !== "granted") {
+				await Notification.requestPermissionsAsync();
+			}
+		}
+		requestPermission();
+	});
+
+	// On goal reached, call notification
+	useEffect(() => {
+		const triggerNotification = async () => {
+			await Notification.scheduleNotificationAsync({
+				content : {
+					title: "Goal achieved!",
+					body: `You have reached your goal of ${personalGoal} steps!`,
+				},
+				trigger : null,
+			});
+		};
+
+		if (personalGoal > 0 && stepCounter >= personalGoal && !notifiedGoal) {
+			setNotifiedGoal(true);
+			triggerNotification();
+		}
+	}, [stepCounter, personalGoal, notifiedGoal])
+
+	// Load step goal on screen load
 	useFocusEffect(() => {
 		const goal = SecureStore.getItem("stepGoal");
 		if (goal) {
-			setPersonalGoal(Number(goal))
+			setPersonalGoal(Number(goal));
 		}
 	});
 
+	// Step Tracking
 	const recordButton = async () => {
 		// Step Tracking Logic
 		if (!isRecording === true) {
 			const status = await isStepCountingSupported();
 			setStartTime(Date.now());
 			setStepCounter(0);
+			setNotifiedGoal(false);
 
 			if (status.supported && status.granted) {
 				startStepCounterUpdate(new Date(), (data) => {
@@ -67,6 +113,7 @@ export default function Home() {
 		setIsRecording(!isRecording);
 	}
 
+	// Saving data
 	const saveData = async (duration : number) => {
 		if (user == null) {
 			console.log("User is null. Cannot save data.");
@@ -127,7 +174,13 @@ export default function Home() {
 				>
 					<Text testID = "step_counter" style = {[ColorScheme.content, HomeStyleSheet.text]}>{stepCounter}</Text>
 					{
-						(personalGoal > 0)? <Text testID = "personal_goal" style = {[ColorScheme.content, HomeStyleSheet.goal_text]}>Goal: {personalGoal}</Text> : <></>
+						(personalGoal > 0)? <Text testID = "personal_goal" 
+							style = {[
+								ColorScheme.content, HomeStyleSheet.goal_text,
+								{
+									color : (stepCounter < personalGoal)? ColorPalette.text : ColorPalette.color1,
+								}
+							]}>Goal: {personalGoal}</Text> : <></>
 					}
 				</ImageBackground>
 				<Text style = {[
