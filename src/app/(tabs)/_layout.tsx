@@ -54,6 +54,16 @@ export default function TabLayout() {
                     }} 
                 />
                 <Tabs.Screen 
+                    name = "heartrate" 
+                    options = {{ 
+                        title: "Heartrate",
+                        headerShown : false,
+                        tabBarIcon : ({ color, focused }) => (
+                            <Ionicons name = {focused? "heart-sharp" : "heart-outline"} color = {color} size = {24} />
+                        ),
+                    }} 
+                />
+                <Tabs.Screen 
                     name = "preference" 
                     options = {{ 
                         title: "Setting",

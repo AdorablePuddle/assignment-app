@@ -21,7 +21,9 @@
       "package": "com.adorablepuddle.assignmentapp",
       "permission": [
         "android.permission.ACTIVITY_RECOGNITION",
-        "android.permission.FOREGROUND_SERVICE"
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.CAMERA", 
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -56,7 +58,7 @@
           }
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
     ],
     "experiments": {
       "typedRoutes": true,
