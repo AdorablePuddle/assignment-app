@@ -19,11 +19,10 @@
       "predictiveBackGestureEnabled": false,
       "googleServicesFile": "./key/google-services.json",
       "package": "com.adorablepuddle.assignmentapp",
-      "permission": [
+      "permissions": [
         "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.CAMERA", 
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA",
       ]
     },
     "web": {
@@ -54,7 +53,12 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 26
+            "minSdkVersion": 26,
+            "permission" : [
+              "android.permission.ACTIVITY_RECOGNITION",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.CAMERA",
+            ]
           }
         }
       ],
